@@ -115,7 +115,12 @@ function iniciarPerfilYReporte() {
 
         document.getElementById("cerrarSesion").addEventListener("click", function () {
             cerrarMenu();
-            window.location.href = "Inicio.jsp";
+            const formulario = document.createElement("form");
+            formulario.method = "POST";
+            formulario.action = "CerrarSesionServlet";
+
+            document.body.appendChild(formulario);
+            formulario.submit();
         });
 
         document.addEventListener("click", function (event) {
