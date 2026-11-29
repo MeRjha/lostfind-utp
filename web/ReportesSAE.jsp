@@ -124,7 +124,7 @@
                         <option value="APROBADO">Reclamo aprobado</option>
                         <option value="RECHAZADO">Reclamo rechazado</option>
                     </select>
-                    <button type="button" class="saeBtn" id="btnAplicar">Generar reporte</button>
+                    <button type="button" class="saeBtn" id="btnAplicar">Actualizar reporte</button>
                 </section>
 
                 <section class="saeGrid3" id="indicadores"></section>
