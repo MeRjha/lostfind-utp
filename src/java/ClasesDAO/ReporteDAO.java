@@ -134,19 +134,29 @@ public class ReporteDAO {
         }
         return null;
     }
+    
+    public String cambiarEstado(String estado, int idObjeto, int idUsuario) {
+        String sql = "UPDATE reporte_objeto_perdido "
+                + "SET estado = ? "
+                + "WHERE idObjetoPerdido = ? AND idUsuario = ?";
 
-    public String cambiarEstado(String estado, int idObjeto) {
-        try {
-            PreparedStatement ps;
-            ps = con.prepareStatement("Update reporte_objeto_perdido SET estado=? where idObjetoPerdido=?;");
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
             ps.setString(1, estado);
             ps.setInt(2, idObjeto);
-            ps.executeUpdate();
-            return "Estado cambiado con exito";
+            ps.setInt(3, idUsuario);
+
+            int filasAfectadas = ps.executeUpdate();
+
+            if (filasAfectadas > 0) {
+                return "Estado cambiado con exito";
+            }
+
+            return "Acceso denegado";
+
         } catch (SQLException e) {
             System.out.println(e);
-
+            return "Cambio de estado fallido";
         }
-        return "Cambio de estado fallido";
     }
 }

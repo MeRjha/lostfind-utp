@@ -12,7 +12,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import Objetos.Usuario;
+import jakarta.servlet.http.HttpSession;
 /**
  *
  * @author Axel
@@ -70,20 +71,56 @@ public class CambiaEstadoReporteServlet extends HttpServlet {
      * @throws IOException if an I/O error occurs
      */
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request,
+            HttpServletResponse response)
             throws ServletException, IOException {
-        request.setCharacterEncoding("UTF-8");
-        String estado = request.getParameter("estado");
-        int idObjetoPerdido = Integer.parseInt(request.getParameter("idObjetoPerdido"));
-        System.out.println("Estado: "+estado+" id del objeto: "+idObjetoPerdido);
-        String respuesta=new ReporteDAO().cambiarEstado(estado, idObjetoPerdido);
-        System.out.println(respuesta);
-        if (!"Estado cambiado con exito".equals(respuesta)) {
-        response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, respuesta);
-        }
-        
-    }
 
+        request.setCharacterEncoding("UTF-8");
+
+        HttpSession sesion = request.getSession(false);
+
+        Usuario usuario = sesion == null ? null
+                : (Usuario) sesion.getAttribute("usuario");
+
+        if (usuario == null) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
+        if (!"Estudiante".equalsIgnoreCase(usuario.getRol())
+                && !"Docente".equalsIgnoreCase(usuario.getRol())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+
+        String estado = request.getParameter("estado");
+        int idObjetoPerdido;
+
+        try {
+            idObjetoPerdido = Integer.parseInt(
+                    request.getParameter("idObjetoPerdido"));
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
+        if (estado == null || estado.isBlank() || idObjetoPerdido <= 0) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
+        String respuesta = new ReporteDAO().cambiarEstado(
+                estado, idObjetoPerdido, usuario.getIdUsuario());
+
+        if ("Acceso denegado".equals(respuesta)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+        } else if (!"Estado cambiado con exito".equals(respuesta)) {
+            response.sendError(
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        } else {
+            response.setStatus(HttpServletResponse.SC_OK);
+        }
+    }
     /**
      * Returns a short description of the servlet.
      *

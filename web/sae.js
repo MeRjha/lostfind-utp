@@ -70,7 +70,14 @@
             document.addEventListener("click", e => {
                 if (!boton.contains(e.target) && !menu.contains(e.target)) menu.hidden = true;
             });
-            $("#cerrarSesion").addEventListener("click", () => location.href = "Inicio.jsp");
+            $("#cerrarSesion").addEventListener("click", () => {
+                const formulario = document.createElement("form");
+                formulario.method = "POST";
+                formulario.action = "CerrarSesionServlet";
+
+                document.body.appendChild(formulario);
+                formulario.submit();
+            });
         }
 
         document.addEventListener("error", e => {
