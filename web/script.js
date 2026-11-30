@@ -1070,12 +1070,19 @@ document.addEventListener("click", async function (evento) {
     const reporte = boton.closest(".reportePerdido");
     const estado = reporte.querySelector(".etiquetaEstado");
     const descripcion = reporte.querySelector(".descripcionEstado");
+    const estadoDetalle = reporte.querySelector(".estadoDetalleReporte");
 
     estado.className = "etiquetaEstado reporteCancelado";
     estado.textContent = "🚫 Cancelado";
+
     if (descripcion) {
         descripcion.textContent = "Cancelaste este reporte.";
     }
+
+    if (estadoDetalle) {
+        estadoDetalle.textContent = "🚫 Cancelado";
+    }
+
     boton.remove();
     avisar("Reporte cancelado.", "exito");
 });
@@ -1309,7 +1316,7 @@ async function mostrarReportes() {
                                     <p><b>Objeto:</b> ${reporte.objetoPerdido.nombre}</p>
                                     <p><b>Fecha:</b>${reporte.objetoPerdido.fechaPerdida}</p>
                                     <p><b>Lugar:</b> ${reporte.objetoPerdido.lugarReferencia}</p>
-                                    <p><b>Estado:</b> ${reporte.estado}</p>
+                                    <p><b>Estado:</b> <span class="estadoDetalleReporte">${reporte.estado}</span></p>
                                 </div>
                             </details>
 
