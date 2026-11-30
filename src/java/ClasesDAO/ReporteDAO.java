@@ -70,7 +70,16 @@ public class ReporteDAO {
             List<Reporte> reportes = new ArrayList<>();
             PreparedStatement ps;
             ResultSet res;
-            ps = con.prepareStatement("select op.idObjetoPerdido, o.imagen,o.categoria, o.nombre, o.color, o.marca, o.descripcion, o.lugarReferencia, o.fechaRegistro, o.estado,op.fechaPerdida,r.fechaReporte,r.estado from objeto as o inner join objeto_perdido as op on o.idObjeto=op.idObjeto inner join reporte_objeto_perdido as r on r.idObjetoPerdido=op.idObjetoPerdido where op.idUsuario=? order by o.fechaRegistro desc;");
+                        ps = con.prepareStatement(
+                "select op.idObjetoPerdido, o.imagen,o.categoria, o.nombre, o.color, o.marca, o.descripcion, "
+              + "o.lugarReferencia, o.fechaRegistro, o.estado,op.fechaPerdida,r.fechaReporte,r.estado, "
+              + "exists(select 1 from solicitud_reclamo sr "
+              + "   inner join coincidencia c on c.idObjetoEncontrado = sr.idObjetoEncontrado "
+              + "  where c.idObjetoPerdido = op.idObjetoPerdido and sr.idUsuario = op.idUsuario "
+              + "    and sr.estado = 'APROBADO') as reclamoAprobado "
+              + "from objeto as o inner join objeto_perdido as op on o.idObjeto=op.idObjeto "
+              + "inner join reporte_objeto_perdido as r on r.idObjetoPerdido=op.idObjetoPerdido "
+              + "where op.idUsuario=? order by o.fechaRegistro desc;");
             ps.setInt(1, usuario.getIdUsuario());
             res = ps.executeQuery();
             while (res.next()) {
@@ -90,7 +99,9 @@ public class ReporteDAO {
                 ObjetoPerdido objetoPerdido = new ObjetoPerdido(fechaPerdida, categoria, imagen, nombre, color, marca, descripcion, lugarReferencia, estado);
                 objetoPerdido.setFechaRegistro(fechaRegistro);
                 objetoPerdido.setIdObjeto(idObjeto);
-                reportes.add(new Reporte(idObjeto, usuario, objetoPerdido, fechaReporte, estadoReporte));
+                Reporte reporte = new Reporte(idObjeto, usuario, objetoPerdido, fechaReporte, estadoReporte);
+                reporte.setReclamoAprobado(res.getBoolean("reclamoAprobado"));
+                reportes.add(reporte);
             }
             return reportes;
         } catch (SQLException e) {

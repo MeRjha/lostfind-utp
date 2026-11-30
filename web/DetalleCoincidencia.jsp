@@ -311,7 +311,7 @@
 
         </dialog>
 
-        <script src="script.js"></script>
+                <script src="script.js?v=2"></script>
           <script src="notificaciones.js" defer></script>
           <script src="iconos.js" defer></script>
         <script>verCoincidenciaIndividual();</script>

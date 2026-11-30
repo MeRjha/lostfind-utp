@@ -1296,7 +1296,7 @@ async function mostrarReportes() {
                             </span>
 
                             <p class="descripcionEstado">
-                                ${mostrarDescripcionEstado(reporte.estado)}
+                               ${mostrarDescripcionEstado(reporte.estado, reporte.reclamoAprobado)}
                             </p>
                         </div>
 
@@ -1313,7 +1313,7 @@ async function mostrarReportes() {
                                 </div>
                             </details>
 
-                            ${botonSegunEstado(reporte.estado, reporte.objetoPerdido.idObjeto)}
+                            ${botonSegunEstado(reporte.estado, reporte.objetoPerdido.idObjeto, reporte.reclamoAprobado)}
 
                         </div>
 
@@ -1354,20 +1354,22 @@ async function enviarSolicitudReclamo() {
         }
         const r = await respuesta.json();
         avisar(r.yaExistia
-                ? "Ya habías enviado esta solicitud. Puedes descargar tu constancia."
+                ? "Ya habías enviado esta solicitud. El SAE la está revisando."
                 : "Solicitud enviada. El SAE la revisará y te avisaremos del resultado.", "exito");
-        marcarSolicitudEnviada();
+        marcarSolicitudEnviada(false);
     } catch (error) {
         avisar("No se pudo conectar con el servidor.", "error");
         boton.disabled = false;
     }
 }
 
-function marcarSolicitudEnviada() {
+function marcarSolicitudEnviada(aprobada) {
     const enviar = document.getElementById("btnEnviarSolicitud");
     enviar.disabled = true;
-    enviar.textContent = "Solicitud enviada ✔";
-    document.getElementById("btnDescargarWord").disabled = false;
+    enviar.textContent = aprobada ? "Reclamo aprobado ✔" : "Solicitud enviada ✔";
+    const descargar = document.getElementById("btnDescargarWord");
+    descargar.disabled = !aprobada;
+    descargar.title = aprobada ? "" : "Se habilita cuando el SAE apruebe tu reclamo";
     document.querySelectorAll("#formReclamo textarea, #formReclamo input").forEach(c => c.disabled = true);
 }
 
@@ -1379,6 +1381,8 @@ async function descargarConstanciaWord() {
         if (!respuesta.ok) {
             avisar(respuesta.status === 409
                     ? "Primero envía la solicitud de reclamo."
+                    : respuesta.status === 403
+                    ? "La constancia se habilita cuando el SAE apruebe tu reclamo."
                     : "No se pudo generar la constancia.", "error");
             return;
         }
@@ -1413,18 +1417,23 @@ async function crearBotonesEnDetalle(objetoEncontrado) {
     // Si ya la había enviado antes (recargó la página), deja habilitada la descarga
     try {
         const r = await fetch("CreacionConstanciaWord?consulta=1");
-        if (r.ok && (await r.json()).existe) {
-            marcarSolicitudEnviada();
+            if (r.ok) {
+            const estado = await r.json();
+            if (estado.existe) {
+                marcarSolicitudEnviada(estado.aprobada);
+            }
         }
     } catch (error) {
     }
 }
 
-function mostrarDescripcionEstado(estado) {
+function mostrarDescripcionEstado(estado, reclamoAprobado) {
     if (estado === "🕒 En búsqueda") {
         return "Tu reporte está activo. Te notificaremos si hay coincidencias.";
     } else if (estado === "⛔ Cerrado") {
-        return "El reporte fue cerrado.";
+        return reclamoAprobado
+            ? "Reclamo aprobado. Descarga tu constancia y acércate al SAE con tu carné."
+            : "El reporte fue cerrado.";
     } else if (estado === "✅ Coincidencia encontrada") {
         return "Se encontró un objeto que coincide con tu descripción.";
     } else {
@@ -1444,14 +1453,22 @@ function cambiarClaseEstado(estado) {
     }
 }
 
-function botonSegunEstado(estado, idObjeto) {
+function botonSegunEstado(estado, idObjeto, reclamoAprobado) {
     if (estado === "🕒 En búsqueda") {
         return `<button type="button"
                                     class="botonCancelarReporte"
                                     data-cancelar data-id-objeto-perdido="${idObjeto}">
                                 🚫 Cancelar reporte
                             </button>`;
-    } else if (estado === "⛔ Cerrado" || estado === "🚫 Cancelado") {
+    } else if (estado === "⛔ Cerrado") {
+        // Solo si el reclamo fue aprobado: lleva al mismo detalle, donde ya está "Descargar constancia"
+        return reclamoAprobado
+            ? `<button type="button"
+                       class="botonVerCoincidencia" onclick="botonVerCoincidencias(this)" data-id-objeto-perdido="${idObjeto}">
+                   📄 Ver reclamo y constancia
+               </button>`
+            : "";
+    } else if (estado === "🚫 Cancelado") {
         return "";
     } else {
         return `<button type="button" 

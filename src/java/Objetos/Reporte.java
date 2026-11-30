@@ -17,6 +17,7 @@ public class Reporte {
     private ObjetoPerdido objetoPerdido;
     private Date fechaReporte;
     private String estado;
+    private boolean reclamoAprobado;
 
     public Reporte(int idReporte, Usuario usuario, ObjetoPerdido objetoPerdido, Date fechaReporte, String estado) {
         this.idReporte = idReporte;
@@ -66,4 +67,14 @@ public class Reporte {
         this.estado = estado;
     }
 
+    
+    public boolean isReclamoAprobado() {
+        return reclamoAprobado;
+    }
+
+    public void setReclamoAprobado(boolean reclamoAprobado) {
+        this.reclamoAprobado = reclamoAprobado;
+    }
+    
+    
 }

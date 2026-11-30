@@ -160,9 +160,25 @@ public class SolicitudReclamoDAO {
                     : "Tu reclamo de \"" + nombreObjeto + "\" fue rechazado. Motivo: " + motivoRechazo;
                 if (mensaje.length() > 255) mensaje = mensaje.substring(0, 252) + "...";
                 
+                                // Si se aprobó, la notificación lleva a la lista de coincidencias de ese reporte
+                String enlace = null;
+                if ("APROBADO".equals(nuevoEstado)) {
+                    try (PreparedStatement ps = con.prepareStatement(
+                            "SELECT r.idObjetoPerdido FROM reporte_objeto_perdido r "
+                            + "INNER JOIN coincidencia c ON c.idObjetoPerdido = r.idObjetoPerdido "
+                            + "WHERE c.idObjetoEncontrado = ? AND r.idUsuario = ? LIMIT 1")) {
+                        ps.setInt(1, idObjetoEncontrado);
+                        ps.setInt(2, idUsuario);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (rs.next()) {
+                                enlace = "Coincidencias.jsp?accion=coincidenciasPerdidos&idObjetoPerdido=" + rs.getInt(1);
+                            }
+                        }
+                    }
+                }
                 try (PreparedStatement ps = con.prepareStatement(
-                        "INSERT INTO notificacion (idUsuario, mensaje, fechaEnvio, leida) VALUES (?, ?, CURRENT_DATE(), FALSE)")) {
-                    ps.setInt(1, idUsuario); ps.setString(2, mensaje);
+                        "INSERT INTO notificacion (idUsuario, mensaje, enlace, fechaEnvio, leida) VALUES (?, ?, ?, CURRENT_DATE(), FALSE)")) {
+                    ps.setInt(1, idUsuario); ps.setString(2, mensaje); ps.setString(3, enlace);
                     if (ps.executeUpdate() != 1) { con.rollback(); return false; }
                 }
                 con.commit();
@@ -262,7 +278,7 @@ public class SolicitudReclamoDAO {
     public String[] obtenerSolicitudDeUsuario(int idUsuario, int idObjeto) {
         String sql = "SELECT sr.sustentoPropiedad, "
                 + "(SELECT er.urlArchivo FROM evidencia_reclamo er WHERE er.idSolicitud = sr.idSolicitud "
-                + " ORDER BY er.idEvidencia LIMIT 1) "
+                + " ORDER BY er.idEvidencia LIMIT 1), sr.estado "
                 + "FROM solicitud_reclamo sr JOIN objeto_encontrado oe ON sr.idObjetoEncontrado = oe.idObjetoEncontrado "
                 + "WHERE sr.idUsuario = ? AND sr.idObjetoEncontrado = ? ORDER BY sr.idSolicitud DESC LIMIT 1";
         try (Connection con = ConexionBD.getInstancia().getConexionNueva();
@@ -270,7 +286,7 @@ public class SolicitudReclamoDAO {
             ps.setInt(1, idUsuario);
             ps.setInt(2, idObjeto);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? new String[]{rs.getString(1), rs.getString(2)} : null;
+                return rs.next() ? new String[]{rs.getString(1), rs.getString(2), rs.getString(3)} : null;
             }
         } catch (SQLException e) {
             System.out.println("Error al buscar la solicitud: " + e.getMessage());

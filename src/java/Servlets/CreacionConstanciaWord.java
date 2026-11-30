@@ -72,10 +72,12 @@ public class CreacionConstanciaWord extends HttpServlet {
             HttpSession s = request.getSession(false);
             Usuario u = s == null ? null : (Usuario) s.getAttribute("usuario");
             ObjetoEncontrado o = s == null ? null : (ObjetoEncontrado) s.getAttribute("objetoPerdido");
-            boolean existe = u != null && o != null
-                    && new SolicitudReclamoDAO().obtenerSolicitudDeUsuario(u.getIdUsuario(), o.getIdObjeto()) != null;
+            String[] g = (u == null || o == null) ? null
+                    : new SolicitudReclamoDAO().obtenerSolicitudDeUsuario(u.getIdUsuario(), o.getIdObjeto());
+            boolean existe = g != null;
+            boolean aprobada = g != null && g.length > 2 && "APROBADO".equalsIgnoreCase(g[2]);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"existe\":" + existe + "}");
+            response.getWriter().write("{\"existe\":" + existe + ",\"aprobada\":" + aprobada + "}");
             return;
         }
         processRequest(request, response);
@@ -183,6 +185,11 @@ public class CreacionConstanciaWord extends HttpServlet {
             response.sendError(409, "Primero envia la solicitud de reclamo");
             return;
         }
+                if (guardada.length < 3 || !"APROBADO".equalsIgnoreCase(guardada[2])) {
+            response.sendError(403, "La constancia se habilita cuando el SAE apruebe tu reclamo");
+            return;
+        }
+        
         String marca = "\n\nDetalle adicional: ";
         int corte = guardada[0].indexOf(marca);
         sustento = corte >= 0 ? guardada[0].substring(0, corte) : guardada[0];
@@ -278,9 +285,9 @@ public class CreacionConstanciaWord extends HttpServlet {
 
             // ---- Declaración ----
             bloque(documento, "DECLARACIÓN",
-                    "La presente constancia recoge la información proporcionada por el estudiante durante su "
-                    + "solicitud de reclamo. No acredita automáticamente la propiedad del objeto ni autoriza su "
-                    + "entrega. La solicitud está sujeta a la verificación correspondiente del personal SAE.");
+                    "El personal SAE verificó la información de esta solicitud y APROBÓ el reclamo. "
+                    + "Para recoger el objeto, presente esta constancia junto con su carné universitario "
+                    + "en el SAE correspondiente.");
 
             // ---- Firmas ----
             XWPFParagraph esp = documento.createParagraph();
