@@ -143,6 +143,22 @@ public class SolicitudReclamoDAO {
                         ps.setInt(2, idUsuario);
                         ps.executeUpdate();
                     }
+                    // Otros estudiantes con coincidencia en este objeto: si ya no les queda ninguna
+                    // coincidencia con un objeto disponible, su reporte vuelve a "En búsqueda"
+                    try (PreparedStatement ps = con.prepareStatement(
+                            "UPDATE reporte_objeto_perdido r "
+                            + "INNER JOIN coincidencia c ON c.idObjetoPerdido = r.idObjetoPerdido "
+                            + "SET r.estado = ? "
+                            + "WHERE c.idObjetoEncontrado = ? AND r.estado = ? "
+                            + "AND NOT EXISTS (SELECT 1 FROM coincidencia c2 "
+                            + "    INNER JOIN objeto_encontrado oe2 ON oe2.idObjetoEncontrado = c2.idObjetoEncontrado "
+                            + "    INNER JOIN objeto o2 ON o2.idObjeto = oe2.idObjeto "
+                            + "    WHERE c2.idObjetoPerdido = r.idObjetoPerdido AND o2.estado <> 'Reclamado')")) {
+                        ps.setString(1, "🕒 En búsqueda");
+                        ps.setInt(2, idObjetoEncontrado);
+                        ps.setString(3, "✅ Coincidencia encontrada");
+                        ps.executeUpdate();
+                    }
                 }
                 
                                 String nombreObjeto = "tu objeto", sedeObjeto = "tu sede";
