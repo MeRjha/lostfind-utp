@@ -109,7 +109,8 @@
                 <%
                     String codigoSol = "REC-" + String.format("%04d", sol.getIdSolicitud());
                     String correoEst = sol.getCorreoInstitucional() == null ? "" : sol.getCorreoInstitucional();
-                    String codigoEst = correoEst.contains("@") ? correoEst.substring(0, correoEst.indexOf('@')).toUpperCase() : "-";
+                    String prefijoCorreo = correoEst.contains("@") ? correoEst.substring(0, correoEst.indexOf('@')) : "";
+                    String codigoEst = prefijoCorreo.matches("(?i)[a-z]\\d{8}") ? prefijoCorreo.toUpperCase() : "";
                     boolean aprobada = "APROBADO".equalsIgnoreCase(sol.getEstado());
                     String fechaHall = sol.getFechaHallazgo() == null ? "-" : fmt.format(sol.getFechaHallazgo());
                 %>
@@ -147,7 +148,9 @@
                             <h2 class="reclamoTitulo"><span class="reclamoIco">👤</span> Datos del estudiante</h2>
                             <div class="reclamoCampos tres">
                                 <div><span class="reclamoEt">Nombre completo</span><b><%=esc(nombreEst.trim())%></b></div>
+                                <% if (!codigoEst.isEmpty()) { %>
                                 <div><span class="reclamoEt">Código de estudiante</span><b><%=esc(codigoEst)%></b></div>
+                                <% } %>
                                 <div><span class="reclamoEt">Correo institucional</span><b><%=esc(correoEst)%></b></div>
                                 <div><span class="reclamoEt">Sede</span><b>📍 <%= sol.getSedeEstudiante() == null ? "-" : esc(sol.getSedeEstudiante()) %></b></div>
                             </div>

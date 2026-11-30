@@ -14,7 +14,7 @@
 /* Detalle: dos columnas */
 .reclamoGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .reclamoCampos { display: grid; gap: 16px; }
-.reclamoCampos.tres { grid-template-columns: repeat(3, 1fr); }
+.reclamoCampos.tres { grid-template-columns: 1fr 1fr 1.5fr; }
 .reclamoCampos.dos { grid-template-columns: repeat(2, 1fr); }
 .reclamoCampos > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .reclamoCampos b { overflow-wrap: anywhere; }

@@ -30,7 +30,7 @@ public class ObjetosEncontradosDAO {
             List<ObjetoEncontrado> objetosEncontrados = new ArrayList<>();
             PreparedStatement ps;
             ResultSet res;
-            ps = con.prepareStatement("select o.idObjeto, o.imagen,o.categoria, o.nombre, o.color, o.marca, o.descripcion, o.lugarReferencia, o.fechaRegistro, o.estado,oe.fechaHallazgo from objeto as o inner join objeto_encontrado as oe on o.idObjeto=oe.idObjeto where idSede=?;");
+            ps = con.prepareStatement("select o.idObjeto, o.imagen,o.categoria, o.nombre, o.color, o.marca, o.descripcion, o.lugarReferencia, o.fechaRegistro, o.estado,oe.fechaHallazgo from objeto as o inner join objeto_encontrado as oe on o.idObjeto=oe.idObjeto where idSede=? and o.estado <> 'Reclamado';");
             ps.setInt(1, idSede);
             res = ps.executeQuery();
             while (res.next()) {
@@ -63,7 +63,7 @@ public class ObjetosEncontradosDAO {
             List<ObjetoEncontrado> objetosEncontrados = new ArrayList<>();
             PreparedStatement ps;
             ResultSet res;
-            ps = con.prepareStatement("select o.idObjeto, o.imagen,o.categoria, o.nombre, o.color, o.marca, o.descripcion, o.lugarReferencia, o.fechaRegistro, o.estado,oe.fechaHallazgo from objeto as o inner join objeto_encontrado as oe on o.idObjeto=oe.idObjeto where o.idSede=? order by oe.fechaHallazgo desc limit 4;");
+            ps = con.prepareStatement("select o.idObjeto, o.imagen,o.categoria, o.nombre, o.color, o.marca, o.descripcion, o.lugarReferencia, o.fechaRegistro, o.estado,oe.fechaHallazgo from objeto as o inner join objeto_encontrado as oe on o.idObjeto=oe.idObjeto where o.idSede=? and o.estado <> 'Reclamado' order by oe.fechaHallazgo desc limit 4;");
             ps.setInt(1, idSede);
             res = ps.executeQuery();
             while (res.next()) {
@@ -112,7 +112,7 @@ public class ObjetosEncontradosDAO {
             List<ObjetoEncontrado> objetosEncontrados = new ArrayList<>();
             PreparedStatement ps;
             ResultSet res;
-            ps = con.prepareStatement("select oe.idObjetoEncontrado, o.imagen,o.categoria, o.nombre, o.color, o.marca, o.descripcion, o.lugarReferencia, o.fechaRegistro, o.estado,oe.fechaHallazgo from objeto as o inner join objeto_encontrado as oe on o.idObjeto=oe.idObjeto where o.categoria=?;");
+            ps = con.prepareStatement("select oe.idObjetoEncontrado, o.imagen,o.categoria, o.nombre, o.color, o.marca, o.descripcion, o.lugarReferencia, o.fechaRegistro, o.estado,oe.fechaHallazgo from objeto as o inner join objeto_encontrado as oe on o.idObjeto=oe.idObjeto where o.categoria=? and o.estado <> 'Reclamado';");
             ps.setString(1, objetoPerdido.getCategoria());
             res = ps.executeQuery();
             while (res.next()) {
@@ -147,7 +147,7 @@ public class ObjetosEncontradosDAO {
                 + "o.descripcion, o.lugarReferencia, o.fechaRegistro";
         String sql = "SELECT " + cols + ", o.estado AS est, oe.fechaHallazgo AS fecha, 0 AS perdido "
                 + "FROM objeto o INNER JOIN objeto_encontrado oe ON o.idObjeto = oe.idObjeto "
-                + "WHERE o.idSede = ? AND o.estado <> 'ENCONTRADO' "
+                + "WHERE o.idSede = ? AND o.estado NOT IN ('ENCONTRADO', 'Reclamado') "
                 + "UNION ALL "
                 + "SELECT " + cols + ", r.estado AS est, op.fechaPerdida AS fecha, 1 AS perdido "
                 + "FROM objeto o INNER JOIN objeto_perdido op ON o.idObjeto = op.idObjeto "

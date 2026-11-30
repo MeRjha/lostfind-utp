@@ -126,6 +126,25 @@ public class SolicitudReclamoDAO {
                     ps.setString(3, motivoRechazo); ps.setInt(4, idSolicitud);
                     if (ps.executeUpdate() != 1) { con.rollback(); return false; }
                 }
+                
+                    if ("APROBADO".equals(nuevoEstado)) {
+                    try (PreparedStatement ps = con.prepareStatement(
+                            "UPDATE objeto o INNER JOIN objeto_encontrado oe ON oe.idObjeto = o.idObjeto "
+                            + "SET o.estado = 'Reclamado' WHERE oe.idObjetoEncontrado = ?")) {
+                        ps.setInt(1, idObjetoEncontrado);
+                        ps.executeUpdate();
+                    }
+                    try (PreparedStatement ps = con.prepareStatement(
+                            "UPDATE reporte_objeto_perdido r "
+                            + "INNER JOIN coincidencia c ON c.idObjetoPerdido = r.idObjetoPerdido "
+                            + "SET r.estado = '⛔ Cerrado' "
+                            + "WHERE c.idObjetoEncontrado = ? AND r.idUsuario = ?")) {
+                        ps.setInt(1, idObjetoEncontrado);
+                        ps.setInt(2, idUsuario);
+                        ps.executeUpdate();
+                    }
+                }
+                
                                 String nombreObjeto = "tu objeto", sedeObjeto = "tu sede";
                 try (PreparedStatement ps = con.prepareStatement(
                         "SELECT o.nombre, s.nombre FROM objeto_encontrado oe INNER JOIN objeto o ON o.idObjeto = oe.idObjeto "
