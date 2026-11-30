@@ -123,7 +123,15 @@
                     </div>
                 </section>
 
-                <form class="cuadroTarjetas reclamoFiltros" method="get" action="GestionSolicitudesServlet">                   
+                <form class="cuadroTarjetas reclamoFiltros" method="get" action="GestionSolicitudesServlet"> 
+                    <label>Estado
+                        <select name="estado">
+                        <option value="">Todos</option>
+                        <option value="PENDIENTE"<%= "PENDIENTE".equals(fEstado) ? " selected" : "" %>>Pendiente</option>
+                        <option value="APROBADO"<%= "APROBADO".equals(fEstado) ? " selected" : "" %>>Aprobado</option>
+                        <option value="RECHAZADO"<%= "RECHAZADO".equals(fEstado) ? " selected" : "" %>>Rechazado</option>
+                        </select>
+                        </label>
                     <label>Categoría
                         <select name="categoria">
                             <option value="">Todas</option>

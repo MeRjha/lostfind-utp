@@ -56,6 +56,11 @@ public class SolicitudReclamoDAOTest {
                     + "(SELECT idSolicitud FROM solicitud_reclamo WHERE idObjetoEncontrado = ?)", idObjetoLibre);
             ejecutar("DELETE FROM solicitud_reclamo WHERE idObjetoEncontrado = ?", idObjetoLibre);
             ejecutar("DELETE FROM notificacion WHERE idUsuario = ? AND idNotificacion > ?", idCarlos, maxNotificacion);
+            ejecutar("UPDATE objeto o INNER JOIN objeto_encontrado oe ON oe.idObjeto = o.idObjeto "
+                    + "SET o.estado = 'Disponible para coincidencia' WHERE oe.idObjetoEncontrado = ?", idObjetoLibre);
+            ejecutar("UPDATE reporte_objeto_perdido r INNER JOIN coincidencia c ON c.idObjetoPerdido = r.idObjetoPerdido "
+                    + "SET r.estado = '✅ Coincidencia encontrada' "
+                    + "WHERE c.idObjetoEncontrado = ? AND r.idUsuario = ? AND r.estado = '⛔ Cerrado'", idObjetoLibre, idCarlos);
         }
     }
 
