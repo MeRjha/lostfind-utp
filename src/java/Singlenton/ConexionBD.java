@@ -6,6 +6,7 @@ package Singlenton;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.SQLException;
 
 /**
  *
@@ -37,7 +38,7 @@ public class ConexionBD {
             // Si la conexión nunca se creó, o si algún proceso ya la cerró, abrimos una nueva
             if (conexion == null || conexion.isClosed()) {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                conexion = DriverManager.getConnection("jdbc:mysql://localhost:3306/Bd_LostFind", "root", "root");
+                conexion = DriverManager.getConnection("jdbc:mysql://localhost:3306/bd_lostfind", "root", "root");
                 System.out.println("🔌 [ConexionBD] ¡Nueva conexión física establecida con éxito!");
             }
         } catch (Exception e) {
@@ -45,4 +46,13 @@ public class ConexionBD {
         }
         return conexion;
     }
+
+    public Connection getConexionNueva() throws SQLException {
+    try {
+        Class.forName("com.mysql.cj.jdbc.Driver");
+    } catch (ClassNotFoundException e) {
+        throw new SQLException("Driver MySQL no encontrado", e);
+    }
+    return DriverManager.getConnection("jdbc:mysql://localhost:3306/bd_lostfind", "root", "root");
+}
 }

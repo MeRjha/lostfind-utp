@@ -8,6 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>LostFind - Objetos encontrados</title>
         <link rel="stylesheet" href="estilos.css?v=5">
+        <link rel="stylesheet" href="efectos.css">
         <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     </head>
 
@@ -29,8 +30,8 @@
                     <ul class="nav-list">
                         <li><a href="Estudiante.jsp">Inicio</a></li>
                         <li><a href="ObjetosEncontrados.jsp" class="activo">Objetos encontrados</a></li>
-                        <li><a href="ObjetosPerdidos.jsp">Objetos perdidos</a></li>
-                        <li><a href="ReportarObjeto.jsp">Buscar objeto</a></li>
+                        <li><a href="ObjetosPerdidos.jsp">Mis reportes</a></li>
+                        <li><a href="ReportarObjeto.jsp">Reportar pérdida</a></li>
                     </ul>
                 </nav>
 
@@ -70,7 +71,7 @@
                     </div>
 
                     <div class="menuNotificaciones" id="menuNotificaciones" hidden>
-                        Proximamente
+                        Cargando…
                     </div>
                 </div>
             </div>
@@ -132,14 +133,6 @@
 
                             <select id="filtroCategoria">
                                 <option value="">Todas</option>
-                                <option value="Accesorios">Accesorios</option>
-                                <option value="Mochilas">Mochilas</option>
-                                <option value="Celulares">Celulares</option>
-                                <option value="Tablets">Tablets</option>
-                                <option value="Electrónica">Electrónica</option>
-                                <option value="Ropa">Ropa</option>
-                                <option value="Útiles">Útiles</option>
-                                <option value="Otros">Otros</option>
                             </select>
                         </div>
 
@@ -321,6 +314,7 @@
         </dialog>
 
         <script src="script.js" defer></script>
-
-    </body>
+        <script src="notificaciones.js" defer></script>
+        <script src="iconos.js" defer></script>
+    </body >
 </html>

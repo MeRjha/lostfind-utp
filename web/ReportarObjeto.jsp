@@ -8,6 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>LostFind - Reportar objeto perdido</title>
         <link rel="stylesheet" href="estilos.css">
+        <link rel="stylesheet" href="efectos.css">
         <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     </head>
@@ -30,8 +31,8 @@
                     <ul class="nav-list">
                         <li><a href="Estudiante.jsp">Inicio</a></li>
                         <li><a href="ObjetosEncontrados.jsp">Objetos encontrados</a></li>
-                        <li><a href="ObjetosPerdidos.jsp">Objetos perdidos</a></li>
-                        <li><a href="ReportarObjeto.jsp" class="activo">Buscar objeto</a></li>
+                        <li><a href="ObjetosPerdidos.jsp">Mis reportes</a></li>
+                        <li><a href="ReportarObjeto.jsp" class="activo">Reportar pérdida</a></li>
                     </ul>
                 </nav>
 
@@ -71,7 +72,7 @@
                     </div>
 
                     <div class="menuNotificaciones" id="menuNotificaciones" hidden>
-                        Proximamente
+                        Cargando…
                     </div>
                 </div>
             </div>
@@ -129,6 +130,7 @@
                                     <option value="Accesorios">Accesorios</option>
                                     <option value="Mochilas">Mochilas</option>
                                     <option value="Ropa">Ropa</option>
+                                    <option value="Útiles">Útiles</option>
                                     <option value="Otros">Otros</option>
                                 </select>
                             </div>
@@ -141,8 +143,24 @@
 
                             <div class="campoReporte">
                                 <label for="color">Color</label>
-                                <input type="text" id="color" name="color"
-                                       placeholder="Ej. Azul" maxlength="50" required>
+                                <select id="color" name="color" required>
+                                    <option value="">Seleccionar color</option>
+                                    <option value="Negro">Negro</option>
+                                    <option value="Blanco">Blanco</option>
+                                    <option value="Gris">Gris</option>
+                                    <option value="Azul">Azul</option>
+                                    <option value="Rojo">Rojo</option>
+                                    <option value="Verde">Verde</option>
+                                    <option value="Amarillo">Amarillo</option>
+                                    <option value="Naranja">Naranja</option>
+                                    <option value="Marrón">Marrón</option>
+                                    <option value="Rosado">Rosado</option>
+                                    <option value="Morado">Morado</option>
+                                    <option value="Beige">Beige</option>
+                                    <option value="Plateado">Plateado</option>
+                                    <option value="Dorado">Dorado</option>
+                                    <option value="Varios colores">Varios colores</option>
+                                </select>
                             </div>
 
                             <div class="campoReporte">
@@ -173,16 +191,16 @@
                             </div>
 
                             <div class="campoReporte">
-                                <label for="foto">Foto opcional</label>
+                                <label for="foto">Foto del objeto (obligatoria)</label>
 
                                 <input class="archivoOculto" type="file"
                                        id="foto" name="foto"
-                                       accept=".jpg,.jpeg,.png,.webp">
+                                       accept=".jpg,.jpeg,.png">
 
                                 <label class="zonaFoto" for="foto">
                                     <span class="iconoFoto">📤</span>
                                     <strong>Subir archivo</strong>
-                                    <span id="nombreFoto">JPG, PNG o WEBP (máx. 5 MB)</span>
+                                    <span id="nombreFoto">JPG o PNG (máx. 5 MB)</span>
                                 </label>
                             </div>
 
@@ -291,5 +309,7 @@
         </dialog>
 
         <script src="script.js" defer></script>
+          <script src="notificaciones.js" defer></script>
+                  <script src="iconos.js" defer></script>
     </body>
 </html>

@@ -8,6 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>LostFind - Estudiante</title>
         <link rel="stylesheet" href="estilos.css">
+        <link rel="stylesheet" href="efectos.css">
         <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     </head>
@@ -31,8 +32,8 @@
                     <ul class="nav-list">
                         <li><a href="Estudiante.jsp" class="activo">Inicio</a></li>
                         <li><a href="ObjetosEncontrados.jsp">Objetos encontrados</a></li>
-                        <li><a href="ObjetosPerdidos.jsp">Objetos perdidos</a></li>
-                        <li><a href="ReportarObjeto.jsp">Buscar objeto</a></li>
+                        <li><a href="ObjetosPerdidos.jsp">Mis reportes</a></li>
+                        <li><a href="ReportarObjeto.jsp">Reportar pérdida</a></li>
                     </ul>
                 </nav>
 
@@ -72,7 +73,7 @@
                     </div>
 
                     <div class="menuNotificaciones" id="menuNotificaciones" hidden>
-                        Proximamente
+                        Cargando…
                     </div>
                 </div>
             </div>
@@ -253,6 +254,8 @@
         </dialog>
 
         <script src="script.js"></script>
+        <script src="notificaciones.js" defer></script>
+        <script src="iconos.js" defer></script>
         <script>mostrarObjetosEncontradosRecientemente();</script>
     </body>
 </html>
